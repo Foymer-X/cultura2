@@ -1,0 +1,261 @@
+/* =========================================================
+   KAZOKU — hoja de estilos
+   El diseño de Figma mide 1920 px de ancho. Todo se expresa en
+   múltiplos de --u, de modo que la página entera escala con la
+   ventana manteniendo las proporciones del diseño original.
+   ========================================================= */
+:root {
+  --outro-veil: 0;
+  --hint-op: 0;
+  --credits-op: 0;
+  --design-w: 1920;
+  --design-h: 17900;
+  --u: calc(100vw / 1920);        /* 1 px del diseño */
+  --ink: #443838;
+  --paper: #f3ead9;
+  --vermilion: #b3341f;
+  --night: #1b1714;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { background: #fff; }
+body.dragging { -webkit-user-select: none; user-select: none; }
+body {
+  font-family: "Kavivanar", "Cormorant Garamond", serif;
+  color: var(--ink);
+  overflow-x: hidden;
+  background: transparent;
+}
+
+/* ---------- Escena de la casa: siempre detrás ---------- */
+#house-canvas {
+  position: fixed; inset: 0; z-index: 0;
+  width: 100vw; height: 100vh; display: block;
+}
+
+/* ---------- El lienzo del diseño ---------- */
+.stage {
+  position: relative; z-index: 10;
+  width: 100vw;
+  height: calc(var(--design-h) * var(--u));
+  /* transparente: donde no hay nada, se ve la casa */
+}
+
+/* Cualquier pieza colocada por coordenadas del diseño */
+.abs {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+}
+img.abs { height: calc(var(--h) * var(--u)); display: block; max-width: none; }
+.flip-x { transform: scaleX(-1); }
+
+/* Piezas rotadas: el recuadro exterior es la caja sin rotar del diseño
+   y el interior lleva el giro, igual que en Figma. */
+.rot {
+  height: calc(var(--h) * var(--u));
+  display: flex; align-items: center; justify-content: center;
+  background: none;
+}
+img.rot {
+  width: calc(var(--iw) * var(--u));
+  height: calc(var(--ih) * var(--u));
+  transform: rotate(var(--r));
+  margin: calc((var(--h) - var(--ih)) * var(--u) / 2) calc((var(--w) - var(--iw)) * var(--u) / 2);
+}
+
+/* ---------- Fondos fotográficos a sangre ---------- */
+.bleed {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  background-size: cover; background-position: center;
+  filter: blur(calc(29.6 * var(--u)));
+}
+.bleed--in {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34.6%);
+          mask-image: linear-gradient(to bottom, transparent 0%, #000 34.6%);
+}
+.bleed--out {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 47%, #000 52%, transparent 96%);
+          mask-image: linear-gradient(to bottom, transparent 0%, #000 47%, #000 52%, transparent 96%);
+}
+.bleed[data-img="73dad"] { background-image: url("img/73dad.webp"); }
+.bleed[data-img="0bae7"] { background-image: url("img/0bae7.webp"); }
+.bleed[data-img="e99aa"] { background-image: url("img/e99aa.webp"); }
+
+/* ---------- El logotipo 家族: silueta rellena con el patrón seigaiha ---------- */
+.logo-kazoku {
+  height: calc(var(--h) * var(--u));
+  background: url("img/eeb24.webp") center / cover;
+  -webkit-mask: url("img/bec16.svg") center / 100% 100% no-repeat;
+          mask: url("img/bec16.svg") center / 100% 100% no-repeat;
+}
+
+/* ---------- Tipografía ---------- */
+.t-latin {
+  font-family: "Kavivanar", serif;
+  font-size: calc(32 * var(--u));
+  line-height: 1.32;
+  letter-spacing: calc(9.5 * var(--u));
+  text-align: center;
+  word-break: break-word;
+}
+.t-jp {
+  font-family: "Shippori Mincho", "Inter", serif;
+  font-size: calc(128 * var(--u));
+  line-height: 1.14;
+  word-break: break-word;
+}
+/* Relleno con textura, como en el diseño */
+.t-ink {
+  background: url("img/eeb24.webp") center / cover;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.t-hanami {
+  background: url("img/55482.webp") bottom / 100% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.t-white { color: #fff; background: none; -webkit-text-fill-color: #fff; }
+.t-center { text-align: center; }
+.t-right  { text-align: right; }
+
+.body.dragging { -webkit-user-select: none; user-select: none; }
+body {
+  font-family: "Kavivanar", serif;
+  font-size: calc(16 * var(--u));
+  line-height: 1.45;
+  color: var(--ink);
+}
+.body.t-white { color: #fff; }
+.body p + p { margin-top: calc(16 * var(--u)); }
+.body em { font-style: italic; }
+
+/* ---------- Fotos ---------- */
+.photo {
+  cursor: pointer; -webkit-user-select: none; user-select: none;
+  background: none; border: 0; padding: 0;
+}
+.photo img {
+  width: calc(var(--iw) * var(--u));
+  height: calc(var(--ih) * var(--u));
+  display: block; object-fit: cover;
+  border: calc(10 * var(--u)) solid #d7d4cb;
+  transform: rotate(var(--r));
+  filter: drop-shadow(0 calc(4 * var(--u)) calc(23.3 * var(--u)) rgba(49, 49, 49, .92));
+  transition: transform .45s cubic-bezier(.22,.8,.3,1);
+}
+.photo:hover img, .photo:focus-visible img { transform: rotate(var(--r)) scale(1.035); }
+
+/* ---------- Huecos de los objetos 3D ----------
+   El objeto se dibuja en #obj-canvas justo sobre este rectángulo.
+   El div queda transparente y solo recoge el clic. */
+.slot { cursor: pointer; background: none; -webkit-user-select: none; user-select: none; }
+.slot:focus-visible { outline: calc(3 * var(--u)) solid var(--vermilion); outline-offset: calc(8 * var(--u)); }
+
+/* ---------- Cierre ---------- */
+/* Pista y créditos: fijos en pantalla, se materializan con el scroll */
+.outro-hint {
+  position: fixed; left: 0; right: 0; bottom: 14vh; z-index: 12;
+  text-align: center; color: var(--paper); pointer-events: none;
+  font-family: "Kavivanar", serif;
+  font-size: clamp(15px, calc(26 * var(--u)), 30px);
+  letter-spacing: .22em;
+  text-shadow: 0 2px 26px rgba(10, 8, 7, .95);
+  opacity: var(--hint-op);
+  transform: translateY(calc((1 - var(--hint-op)) * 18px));
+  transition: transform .5s ease-out;
+}
+.outro-hint.calling { font-weight: 500; }
+.credits {
+  position: fixed; left: 0; right: 0; bottom: 3.2vh; z-index: 12;
+  text-align: center; color: rgba(243, 234, 217, .72); pointer-events: none;
+  text-shadow: 0 2px 18px rgba(10, 8, 7, .95);
+  font-size: clamp(11px, calc(15 * var(--u)), 16px); letter-spacing: .12em;
+  opacity: var(--credits-op);
+}
+.credits a { pointer-events: auto; }
+.credits a { color: inherit; }
+
+/* ---------- Velo de la escena final ---------- */
+#outro-veil {
+  position: fixed; inset: 0; z-index: 9; pointer-events: none;
+  opacity: var(--outro-veil);
+  background:
+    linear-gradient(to bottom, rgba(14,11,10,.86) 0%, rgba(14,11,10,.34) 34%, rgba(14,11,10,.08) 56%, rgba(14,11,10,.5) 100%);
+}
+
+/* ---------- Objetos 3D por encima de la página ---------- */
+#obj-canvas {
+  position: fixed; inset: 0; z-index: 30;
+  width: 100vw; height: 100vh; display: block;
+  pointer-events: none;
+}
+
+/* ---------- Visor ---------- */
+#viewer {
+  -webkit-user-select: none; user-select: none;
+  position: fixed; inset: 0; z-index: 25;
+  background: rgba(14, 11, 10, 0);
+  backdrop-filter: blur(0px);
+  opacity: 0; visibility: hidden;
+  transition: opacity .5s, visibility .5s, background .5s, backdrop-filter .5s;
+}
+#viewer.open {
+  opacity: 1; visibility: visible;
+  background: rgba(14, 11, 10, .88);
+  backdrop-filter: blur(6px);
+  cursor: grab;
+}
+#viewer.grabbing { cursor: grabbing; }
+#viewer-close {
+  position: absolute; top: 2.2rem; right: 2.6rem;
+  width: 3rem; height: 3rem; border-radius: 50%;
+  border: 1px solid rgba(243,234,217,.3); background: transparent;
+  color: var(--paper); font-size: 1.6rem; line-height: 1; cursor: pointer;
+}
+#viewer-close:hover { background: rgba(243,234,217,.1); }
+#viewer-label {
+  position: absolute; top: 2.6rem; left: 0; right: 0; text-align: center;
+  font-family: "Shippori Mincho", serif; font-size: 1.5rem;
+  letter-spacing: .3em; color: var(--paper); opacity: .85;
+}
+#viewer-open {
+  position: absolute; bottom: 5.6rem; left: 50%; transform: translateX(-50%);
+  padding: .7rem 1.6rem; border-radius: 999px;
+  border: 1px solid rgba(243,234,217,.35); background: rgba(243,234,217,.07);
+  color: var(--paper); font-family: "Kavivanar", serif; font-size: 1rem;
+  letter-spacing: .18em; cursor: pointer; display: none;
+}
+#viewer-open.show { display: block; }
+#viewer-open:hover { background: rgba(243,234,217,.16); }
+#viewer-hint {
+  position: absolute; bottom: 2.6rem; left: 0; right: 0; text-align: center;
+  font-size: .95rem; letter-spacing: .25em; text-transform: uppercase;
+  color: var(--paper); opacity: .45;
+}
+
+/* ---------- Pantalla de carga ---------- */
+#loader {
+  position: fixed; inset: 0; z-index: 70; display: grid; place-items: center;
+  background: var(--night); color: var(--paper);
+  transition: opacity 1.2s ease, visibility 1.2s;
+}
+#loader.done { opacity: 0; visibility: hidden; }
+#loader svg.kanji { width: 140px; height: auto; color: var(--paper); }
+#loader svg.kanji .stroke { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+#loader svg.kanji .ghost  { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; opacity: .09; }
+.loader-inner { text-align: center; }
+.loader-pct { margin-top: 1.2rem; letter-spacing: .3em; font-size: .9rem; opacity: .6; font-variant-numeric: tabular-nums; }
+.loader-msg { margin-top: .4rem; font-size: 1.05rem; opacity: .75; }
+.loader-msg.error { color: #e9a08f; opacity: 1; line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .photo img { transition: none; }
+}
